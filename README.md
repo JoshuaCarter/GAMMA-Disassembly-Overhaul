@@ -1,23 +1,24 @@
 # Dorn's Disassembly Overhaul v0.1.0
 
-For **S.T.A.L.K.E.R. G.A.M.M.A.** — field stripping, disassembly QoL, and more in one mod.
+For **S.T.A.L.K.E.R. G.A.M.M.A.** — Various optional improvements, fixes, and extras related to disassembly.
 
 ## Features
 
-### Field Strip
-- MCM keybind to strip everything off a weapon in one press (scope, suppressor, grenade launcher, and Weapon Parts Overhaul parts except barrel).
-- Optional: intercept disassemble on not-yet-stripped weapons so the first press field-strips instead.
-- Optional: move stripped parts back to the weapon owner's inventory when looting corpses, stashes, or companions.
-- Optional: block moving equipped player items into companion inventories (prevents vanishing items).
+### Strip all for weapons
+- Optional: Keybind to strip all attachments and parts off a weapon in a single key press.
+- Optional: When disassembling a weapon with attachments or parts, instead strip all. Once stripped, can disassemble normally.
+- Optional: Move stripped attachments and parts back to the weapon's inventory.
+- Optional: Prevent moving equipped items into companion inventories (prevents some items from vanishing).
 
 ### PDA Stash Extraction
-- Optional: read stash coordinates from NPC PDAs when disassembling them (with balance tool wear and encrypted-PDA lock icon).
+- Optional: Obtain stash coordinates when disassembling PDAs. Double tool wear if a coord is found, triple if PDA was encrypted.
+- Optional: Show a lock icon on encrypted PDAs.
 
 ### Optimal Tool Use
-- When disassembling, wear the lowest-condition tool stack that will still survive the operation.
+- Optional: Use lowest condition tool that wont break when disassembling.
 
 ### Attachment Disassembly
-- Work in progress: disassemble weapon attachments into components.
+- Optional: Disassemble weapon attachments for scrap metal, plastic, lenses, etc.
 
 ## Installation
 

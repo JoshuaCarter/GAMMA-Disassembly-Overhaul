@@ -71,6 +71,7 @@ local burst_reconcile_owner_id = nil
 local burst_reconcile_before_ids = nil
 local burst_reconcile_frames_left = 0
 local burst_pending_step = nil
+local pda_stash_wear_extra = 0
 
 -- After strip on npc/corpse loot, move items that landed in the actor
 -- inventory back to the weapon owner using UIInventory:Action_Move.
@@ -369,8 +370,14 @@ local function build_reclaim_pending_ids()
 	local ok = pcall(function()
 		db.actor:iterate_inventory(function(_, item)
 			local id = item:id()
-			if not before[id] and (reclaim_include_weapon or id ~= burst_obj_id) then
-				pending[#pending + 1] = id
+			if not before[id] then
+				if companion_strip_active and not CONFIG.keep_parts_with_weapon then
+					if id == burst_obj_id then
+						pending[#pending + 1] = id
+					end
+				elseif reclaim_include_weapon or id ~= burst_obj_id then
+					pending[#pending + 1] = id
+				end
 			end
 		end)
 	end)
@@ -401,6 +408,9 @@ local function start_reclaim_after_strip()
 end
 
 local function try_reclaim_excess_ammo()
+	if companion_strip_active and not CONFIG.keep_parts_with_weapon then
+		return false
+	end
 	if not (burst_weapon_owner_id and db.actor) then
 		return false
 	end
@@ -533,7 +543,7 @@ local function reclaim_tick()
 
 	if not reclaim_ammo_done then
 		if reclaim_idle_passes >= RECLAIM_RESCAN_PASSES then
-			if companion_strip_active and not reclaim_any_item_moved then
+			if companion_strip_active and not reclaim_any_item_moved and CONFIG.keep_parts_with_weapon then
 				local pending = build_reclaim_pending_ids()
 				if #pending > 0 then
 					log(string.format(
@@ -1211,20 +1221,20 @@ local disassembly_item_wrapper = nil
 
 local function make_disassembly_item_wrapper(orig)
 	return function(obj, obj_d)
-		local extra_wear = nil
-		if CONFIG.pda_stash_on_disassemble and is_npc_pda_obj(obj) and obj_d then
-			local itms_disassemble = GetItemList("disassemble")
-			extra_wear = itms_disassemble and itms_disassemble[obj_d:section()]
-		end
-
 		orig(obj, obj_d)
 
-		if extra_wear and extra_wear > 0 and obj_d then
-			utils_item.degrade(obj_d, extra_wear)
-			pda_log(string.format(
-				"pda disassemble: doubled tool wear on %s (+%s)",
-				obj_d:section(), tostring(extra_wear)
-			))
+		if pda_stash_wear_extra > 0 and obj_d then
+			local itms_disassemble = GetItemList("disassemble")
+			local base_wear = itms_disassemble and itms_disassemble[obj_d:section()]
+			if base_wear and base_wear > 0 then
+				utils_item.degrade(obj_d, base_wear * pda_stash_wear_extra)
+				pda_log(string.format(
+					"pda disassemble: +%sx tool wear on %s (+%s)",
+					tostring(pda_stash_wear_extra + 1),
+					obj_d:section(),
+					tostring(base_wear * pda_stash_wear_extra)
+				))
+			end
 		end
 	end
 end
@@ -1258,13 +1268,15 @@ local function try_grant_pda_stash_on_disassemble(obj)
 	end
 	if not info then
 		pda_log(string.format("pda disassemble: no info on %s id=%s", sec, tostring(id)))
-		return false
+		return false, false
 	end
+
+	local encrypted = info.state == "encrypted"
 
 	local msgs = info.msg
 	if not msgs then
 		pda_log(string.format("pda disassemble: no messages on %s id=%s state=%s", sec, tostring(obj:id()), tostring(info.state)))
-		return false
+		return false, encrypted
 	end
 
 	local granted = false
@@ -1303,7 +1315,7 @@ local function try_grant_pda_stash_on_disassemble(obj)
 			sec, tostring(id), tostring(info.state), tostring(#msgs)
 		))
 	end
-	return granted
+	return granted, encrypted
 end
 
 -- Patched at parse time so it chains correctly with any other mod wrapping
@@ -1392,7 +1404,10 @@ local function make_disassembly_wrapper(orig)
 				"func_disassembly: npc pda %s id=%s, stash extraction enabled",
 				obj:section(), tostring(obj:id())
 			))
-			try_grant_pda_stash_on_disassemble(obj)
+			local granted, encrypted = try_grant_pda_stash_on_disassemble(obj)
+			if granted then
+				pda_stash_wear_extra = encrypted and 2 or 1
+			end
 			-- DIT's disassembly_warning needs a second press unless d_flag is held.
 			-- zzz_dit.d_flag is local in zzz_dit.script, so disassemble NPC PDAs directly.
 			if obj and item_parts and item_parts.disassembly_item then
@@ -1405,12 +1420,16 @@ local function make_disassembly_wrapper(orig)
 						obj:section(), tostring(obj:id()), obj_d:section()
 					))
 					item_parts.disassembly_item(obj, obj_d)
+					pda_stash_wear_extra = 0
 					return
 				end
+				pda_stash_wear_extra = 0
 				pda_log(string.format(
 					"func_disassembly: no suitable disassembly tool for %s id=%s",
 					obj:section(), tostring(obj:id())
 				))
+			else
+				pda_stash_wear_extra = 0
 			end
 		end
 

@@ -34,6 +34,7 @@ end
 local function on_option_change()
 	CONFIG.enabled = DORN.mcm.bool(MOD_ID, "tool_select/enabled", true)
 	CONFIG.debug_log = DORN.mcm.bool(MOD_ID, "development/tool_select_debug_log", false)
+	log(string.format("tool_select: enabled=%s", tostring(CONFIG.enabled)))
 end
 
 local function redirect_to_lowest_stack(obj_d, note)

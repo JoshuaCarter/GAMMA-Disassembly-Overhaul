@@ -2,10 +2,9 @@
 	Dorn's Disassembly Overhaul - strip_pda_coords.
 
 	PDA lock inventory icon. Shows a red lock overlay on encrypted NPC PDAs
-	when PDA stash extraction on disassembly is enabled in MCM. Reads live
-	se_load_var data each render so unlock via technician or PDA Hacking
-	removes the icon automatically. Stash grant on disassembly lives in
-	strip_weap_attach.script.
+	when enabled in MCM. Reads live se_load_var data each render so unlock via
+	technician or PDA Hacking removes the icon automatically. Stash grant on
+	disassembly lives in strip_weap_attach.script.
 ]]
 
 local MOD_ID = "dorn_disassemble_overhaul"
@@ -14,7 +13,7 @@ local DORN_COMMON_VERSION = "dorn_common_c62f913d" -- managed by sync-dorn-commo
 local DORN
 
 local CONFIG = {
-	pda_stash_on_disassemble = true,
+	pda_lock_icon = true,
 	debug_log = false,
 }
 
@@ -37,7 +36,7 @@ local function show_pda_lock_icon(self, obj, sec)
 	if self.pda_lock_icon then
 		self.pda_lock_icon:Show(false)
 	end
-	if not CONFIG.pda_stash_on_disassemble then
+	if not CONFIG.pda_lock_icon then
 		return
 	end
 	if not icon_xml then
@@ -72,11 +71,11 @@ local function show_pda_lock_icon(self, obj, sec)
 end
 
 local function on_option_change()
-	CONFIG.pda_stash_on_disassemble = DORN.mcm.bool(MOD_ID, "strip_weap_attach/pda_stash_on_disassemble", true)
+	CONFIG.pda_lock_icon = DORN.mcm.bool(MOD_ID, "strip_weap_attach/pda_lock_icon", true)
 	CONFIG.debug_log = DORN.mcm.bool(MOD_ID, "development/strip_pda_coords_debug_log", false)
 	log(string.format(
-		"strip_pda_coords: pda_stash_on_disassemble=%s debug_log=%s",
-		tostring(CONFIG.pda_stash_on_disassemble), tostring(CONFIG.debug_log)
+		"strip_pda_coords: pda_lock_icon=%s debug_log=%s",
+		tostring(CONFIG.pda_lock_icon), tostring(CONFIG.debug_log)
 	))
 end
 

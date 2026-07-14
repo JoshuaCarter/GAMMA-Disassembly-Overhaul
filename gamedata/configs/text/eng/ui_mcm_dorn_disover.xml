@@ -4,96 +4,78 @@
 		<text>Dorn's Disassembly Overhaul</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_fieldstrip_section">
-		<text>Field Strip</text>
+		<text>Strip All Attachments and Parts</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_fieldstrip_description">
-		<text>Hold your cursor over a weapon in your inventory or a corpse/crate you're looting, and press the key once. It detaches scope, then silencer, then GL, then field-strips all Weapon Parts Overhaul parts (Field strip -> Remove all) - one step every couple of frames, same actions as right-clicking each entry by hand, just automatic. Leave the key unbound to disable. The option below can also trigger the same field-strip whenever you try to disassemble a weapon that isn't fully stripped yet.</text>
+		<text>Hover a weapon and press this key to remove all attachments and parts in a single press.</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_key">
-		<text>Field-strip key</text>
+		<text>Strip all keybind</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_intercept_disassemble">
-		<text>Field-strip instead of disassemble on non-stripped weapons</text>
+		<text>Strip all on disassemble</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_intercept_disassemble_desc">
-		<text>If a weapon still has addons attached or Weapon Parts Overhaul parts left to remove, catch attempts to disassemble it (dragging a disassembly tool onto it, or a disassemble keybind like Drop_Disassemble_on_press) and field-strip it instead. Once it's fully stripped, disassembling it works as normal.</text>
+		<text>Strip all first when you disassemble a weapon with unstripped attachments or parts, press again to disassemble normally.</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_keep_parts_with_weapon">
-		<text>Keep stripped parts in the weapon's inventory</text>
+		<text>Keep parts with weapon</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_keep_parts_with_weapon_desc">
-		<text>When looting a corpse, crate, or companion, field-strip uses vanilla spawn rules first (parts usually land in your inventory). After stripping finishes, move any new items from your inventory back to the weapon owner's inventory using the same transfer as shift-hover or double-click move in the loot UI. No effect when stripping your own weapons. Turn off to leave stripped parts in your inventory.</text>
+		<text>Move stripped attachments and parts back to the weapon's inventory.</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_pda_stash_on_disassemble">
-		<text>Get stash coords on PDA disassembly</text>
+		<text>Strip PDA stash coords</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_pda_stash_on_disassemble_desc">
-		<text>When disassembling an NPC PDA (locked or unlocked), read any unread stash messages stored on it and grant the coordinates if you do not already have them. Uses the normal stash-received notification. Doubles disassembly tool wear. Skips the disassembly confirmation prompt for PDAs. Turn off for normal PDA disassembly with no extra tool wear and no stash extraction.</text>
+		<text>Grant unread stash coords when disassembling PDAs. Double tool wear if a coord is found, triple if PDA was encrypted.</text>
 	</string>
-	<string id="ui_mcm_dorn_disassemble_overhaul_companion_loot_description">
-		<text>When looting a companion, moving equipped or belt items from your inventory into theirs (PDA, NVG, grenades, etc.) can make them vanish. Loose bag items still move normally.</text>
+	<string id="ui_mcm_dorn_disassemble_overhaul_pda_lock_icon">
+		<text>PDA lock icon</text>
+	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_pda_lock_icon_desc">
+		<text>Show a lock icon on encrypted PDAs.</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_block_companion_special_items">
-		<text>Block equipped items moving to companions</text>
+		<text>Block items to companions</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_block_companion_special_items_desc">
-		<text>On by default. Stops double-click, drag, and shift-move of your equipped-slot, belt, and strapped weapons into a companion inventory.</text>
+		<text>Prevent moving any equipped items to a companion's inventory as some items can vanish when doing so (pda, nvg, etc).</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_tool_use_section">
 		<text>Optimal Tool Use</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_tool_use_description">
-		<text>Does not change which tool type GAMMA uses (grooming / swiss / multitool). Only redirects wear to the lowest-condition stack of that type that will still survive — including when you drag-and-drop a tool.</text>
+		<text>Use lowest condition tool that wont break when disassembling.</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_tool_use_enabled">
-		<text>Enabled</text>
-	</string>
-	<string id="ui_mcm_dorn_disassemble_overhaul_tool_use_enabled_desc">
-		<text>Use optimal tool selection for auto disassembly.</text>
+		<text>Select optimal tool for disassembly</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_attachments_section">
 		<text>Attachment Disassembly</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_attachments_description">
-		<text>Disassemble weapon attachments (scopes, silencers, etc.) for component parts. Work in progress — not active yet.</text>
+		<text>Disassemble weapon attachments for scrap metal, plastic, lenses, etc.</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_attachments_enabled">
-		<text>Enabled</text>
-	</string>
-	<string id="ui_mcm_dorn_disassemble_overhaul_attachments_enabled_desc">
-		<text>Allow disassembling detached weapon attachments into components.</text>
+		<text>Allow attachment disassembly</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_development_section">
 		<text>Development</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_strip_weap_attach_debug_log">
-		<text>Strip weapon attach debug logging</text>
-	</string>
-	<string id="ui_mcm_dorn_disassemble_overhaul_strip_weap_attach_debug_log_desc">
-		<text>Write field-strip actions (hovered weapon, addons removed, parts removed) to the game log file.</text>
+		<text>Strip all debug log</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_fix_comp_item_loss_debug_log">
-		<text>Fix companion item loss debug logging</text>
-	</string>
-	<string id="ui_mcm_dorn_disassemble_overhaul_fix_comp_item_loss_debug_log_desc">
-		<text>Write blocked player-to-companion item moves to the game log file.</text>
+		<text>Companion block debug log</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_strip_pda_coords_debug_log">
-		<text>Strip PDA coords debug logging</text>
-	</string>
-	<string id="ui_mcm_dorn_disassemble_overhaul_strip_pda_coords_debug_log_desc">
-		<text>Write PDA stash extraction, disassembly, and lock-icon overlay decisions to the game log file.</text>
+		<text>PDA stash debug log</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_tool_select_debug_log">
-		<text>Tool select debug logging</text>
-	</string>
-	<string id="ui_mcm_dorn_disassemble_overhaul_tool_select_debug_log_desc">
-		<text>Write which tool was auto-selected for disassembly to the game log file.</text>
+		<text>Tool select debug log</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_dis_weap_attach_debug_log">
-		<text>Disassemble weapon attach debug logging</text>
-	</string>
-	<string id="ui_mcm_dorn_disassemble_overhaul_dis_weap_attach_debug_log_desc">
-		<text>Write attachment disassembly actions to the game log file.</text>
+		<text>Attachment dis debug log</text>
 	</string>
 </string_table>

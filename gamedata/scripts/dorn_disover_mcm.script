@@ -51,9 +51,11 @@ function on_mcm_load()
 						hint = "dorn_disassemble_overhaul_pda_stash_on_disassemble",
 					},
 					{
-						id = "companion_loot_description",
-						type = "desc",
-						text = "ui_mcm_dorn_disassemble_overhaul_companion_loot_description",
+						id = "pda_lock_icon",
+						type = "check",
+						val = 1,
+						def = true,
+						hint = "dorn_disassemble_overhaul_pda_lock_icon",
 					},
 					{
 						id = "block_companion_special_items",
