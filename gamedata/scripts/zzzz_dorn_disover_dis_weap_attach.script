@@ -311,7 +311,7 @@ local function lookup_tier_row(cat, tier)
 end
 
 local function lookup_drops(info)
-	if not info then
+	if not info or not DROP_TABLE then
 		return nil
 	end
 	local cat = DROP_TABLE[info.kind]
@@ -325,17 +325,6 @@ local function lookup_drops(info)
 		cat = cat[info.size_class] or cat.small
 	end
 	return lookup_tier_row(cat, drop_tier_for_kind(info.kind, info.tier))
-end
-
-local function copy_drops(drops)
-	if not drops then
-		return nil
-	end
-	local out = {}
-	for sec, count in pairs(drops) do
-		out[sec] = count
-	end
-	return out
 end
 
 local function random_upgr_w_section(upgr_tier)
@@ -353,10 +342,6 @@ local function append_section(parts, sec, count)
 	end
 end
 
-local function append_random_electronic(parts)
-	append_section(parts, ELECTRONIC_SECTION[math.random(#ELECTRONIC_SECTION)], 1)
-end
-
 local function resolve_drops_to_parts(drops)
 	local parts = {}
 	if not drops then
@@ -364,25 +349,22 @@ local function resolve_drops_to_parts(drops)
 	end
 	for key, count in pairs(drops) do
 		count = math.floor(count or 0)
-		if count <= 0 then
-		elseif key == "electronics" then
-			for _ = 1, count do
-				append_random_electronic(parts)
+		if count > 0 then
+			if key == "electronics" then
+				for _ = 1, count do
+					append_section(parts, ELECTRONIC_SECTION[math.random(#ELECTRONIC_SECTION)], 1)
+				end
+			elseif key == "upgr_w_1" or key == "upgr_w_2" or key == "upgr_w_3" then
+				local tier = tonumber(string.sub(key, 8))
+				for _ = 1, count do
+					parts[#parts + 1] = random_upgr_w_section(tier)
+				end
+			elseif PART_SECTION[key] then
+				append_section(parts, PART_SECTION[key], count)
 			end
-		elseif key == "upgr_w_1" or key == "upgr_w_2" or key == "upgr_w_3" then
-			local tier = tonumber(string.sub(key, 8))
-			for _ = 1, count do
-				parts[#parts + 1] = random_upgr_w_section(tier)
-			end
-		elseif PART_SECTION[key] then
-			append_section(parts, PART_SECTION[key], count)
 		end
 	end
 	return parts
-end
-
-local function build_drops(info)
-	return copy_drops(lookup_drops(info))
 end
 
 local function timer_give_parts(npc_id, parts_tbl, name)
@@ -402,26 +384,31 @@ local function timer_give_parts(npc_id, parts_tbl, name)
 	)
 
 	for i = 1, #parts_tbl do
-		alife_create_item(parts_tbl[i], npc)
+		local part_sec = parts_tbl[i]
+		if ini_sys:section_exist(part_sec) then
+			alife_create_item(part_sec, npc)
+		else
+			log(string.format("disassembly_item: unknown section %s", part_sec))
+		end
 	end
 	return true
 end
 
 local function perform_attachment_disassembly(obj, obj_d, info, orig_disassembly_item)
+	local tostr = tostring
 	local sec = obj:section()
 	local id = obj:id()
 	local delay = actor_effects.is_animations_on() and 3 or 0
 	local name = ui_item.get_sec_name(sec)
 	local npc = obj:parent()
 	if not npc then
-		log(string.format("disassembly_item: no owner for %s id=%s", sec, tostring(id)))
+		log(string.format("disassembly_item: no owner for %s id=%s", sec, tostr(id)))
 		return
 	end
 
-	local drops = build_drops(info)
-	local parts_tbl = resolve_drops_to_parts(drops)
+	local parts_tbl = resolve_drops_to_parts(lookup_drops(info))
 	if #parts_tbl == 0 then
-		log(string.format("disassembly_item: empty drops for %s (%s/%s/T%s)", sec, info.kind, tostring(info.subtype), tostring(info.tier)))
+		log(string.format("disassembly_item: empty drops for %s (%s/%s/T%s)", sec, info.kind, tostr(info.subtype), tostr(info.tier)))
 		if orig_disassembly_item then
 			orig_disassembly_item(obj, obj_d)
 		end
@@ -431,15 +418,15 @@ local function perform_attachment_disassembly(obj, obj_d, info, orig_disassembly
 	log(string.format(
 		"disassembly_item: %s id=%s kind=%s subtype=%s size=%s area=%s tier=%s cost=%s cost_t=%s parts=%s tool=%s",
 		sec,
-		tostring(id),
+		tostr(id),
 		info.kind,
-		tostring(info.subtype),
-		tostring(info.size_class),
-		tostring(info.area),
-		tostring(info.tier),
-		tostring(math.floor(info.cost)),
-		tostring(info.cost_tier),
-		tostring(#parts_tbl),
+		tostr(info.subtype),
+		tostr(info.size_class),
+		tostr(info.area),
+		tostr(info.tier),
+		tostr(math.floor(info.cost)),
+		tostr(info.cost_tier),
+		tostr(#parts_tbl),
 		obj_d and obj_d:section() or "nil"
 	))
 

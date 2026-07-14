@@ -698,6 +698,7 @@ local function finish_burst_step(context)
 end
 
 local function try_adopt_new_weapon_id(owner, before_weapons, prev_id, context, pending_step)
+	local tostr = tostring
 	log_weapon_inventory_state(owner, before_weapons, context .. " reconcile before")
 	local after_weapons = snapshot_owner_weapons(owner)
 	log_weapon_inventory_state(owner, after_weapons, context .. " reconcile after")
@@ -715,7 +716,7 @@ local function try_adopt_new_weapon_id(owner, before_weapons, prev_id, context, 
 			if pending_step and step_still_pending(still_there, pending_step) then
 				log(string.format(
 					"burst step: %s still pending on id=%s (%s)",
-					pending_step, tostring(prev_id), context
+					pending_step, tostr(prev_id), context
 				))
 				return false
 			end
@@ -723,10 +724,10 @@ local function try_adopt_new_weapon_id(owner, before_weapons, prev_id, context, 
 			if pending_step then
 				log(string.format(
 					"burst step: %s complete in-place on id=%s (%s)",
-					pending_step, tostring(prev_id), context
+					pending_step, tostr(prev_id), context
 				))
 			else
-				log(string.format("burst step: weapon id=%s unchanged after step (%s)", tostring(prev_id), context))
+				log(string.format("burst step: weapon id=%s unchanged after step (%s)", tostr(prev_id), context))
 			end
 			finish_burst_step(context)
 			return true
@@ -735,17 +736,17 @@ local function try_adopt_new_weapon_id(owner, before_weapons, prev_id, context, 
 		if pending_step and not in_owner_inventory then
 			log(string.format(
 				"burst step: prev_id=%s gone from owner inventory, waiting for %s replacement (%s)",
-				tostring(prev_id), pending_step, context
+				tostr(prev_id), pending_step, context
 			))
 		elseif pending_step then
 			log(string.format(
 				"burst step: prev_id=%s gone globally while waiting for %s (%s)",
-				tostring(prev_id), pending_step, context
+				tostr(prev_id), pending_step, context
 			))
 		elseif still_there and not in_owner_inventory then
 			log(string.format(
 				"burst step: prev_id=%s exists globally but not in owner inventory (%s)",
-				tostring(prev_id), context
+				tostr(prev_id), context
 			))
 		end
 	end
@@ -755,20 +756,20 @@ local function try_adopt_new_weapon_id(owner, before_weapons, prev_id, context, 
 			burst_obj_id = id
 			log(string.format(
 				"burst step: weapon recreated, id %s -> %s (%s, new=%s)",
-				tostring(prev_id), tostring(id), context, tostring(section)
+				tostr(prev_id), tostr(id), context, tostr(section)
 			))
 			if pending_step then
 				local recreated = get_object_by_id(id)
 				if recreated and step_still_pending(recreated, pending_step) then
 					log(string.format(
 						"burst step: %s still pending on recreated id=%s (%s)",
-						pending_step, tostring(id), context
+						pending_step, tostr(id), context
 					))
 					return false
 				end
 				log(string.format(
 					"burst step: %s complete after id swap to %s (%s)",
-					pending_step, tostring(id), context
+					pending_step, tostr(id), context
 				))
 			end
 			finish_burst_step(context)
@@ -776,7 +777,7 @@ local function try_adopt_new_weapon_id(owner, before_weapons, prev_id, context, 
 		end
 	end
 
-	log(string.format("burst step: no new weapon id found yet (%s, prev_id=%s)", context, tostring(prev_id)))
+	log(string.format("burst step: no new weapon id found yet (%s, prev_id=%s)", context, tostr(prev_id)))
 	return false
 end
 
@@ -1253,6 +1254,7 @@ local function reapply_disassembly_item_patch()
 end
 
 local function try_grant_pda_stash_on_disassemble(obj)
+	local tostr = tostring
 	if not (CONFIG.pda_stash_on_disassemble and obj) then
 		return false
 	end
@@ -1267,7 +1269,7 @@ local function try_grant_pda_stash_on_disassemble(obj)
 		info = se_load_var(id, nil, "info")
 	end
 	if not info then
-		pda_log(string.format("pda disassemble: no info on %s id=%s", sec, tostring(id)))
+		pda_log(string.format("pda disassemble: no info on %s id=%s", sec, tostr(id)))
 		return false, false
 	end
 
@@ -1275,7 +1277,7 @@ local function try_grant_pda_stash_on_disassemble(obj)
 
 	local msgs = info.msg
 	if not msgs then
-		pda_log(string.format("pda disassemble: no messages on %s id=%s state=%s", sec, tostring(obj:id()), tostring(info.state)))
+		pda_log(string.format("pda disassemble: no messages on %s id=%s state=%s", sec, tostr(obj:id()), tostr(info.state)))
 		return false, encrypted
 	end
 
@@ -1288,13 +1290,13 @@ local function try_grant_pda_stash_on_disassemble(obj)
 			if msg.stash_read then
 				pda_log(string.format(
 					"pda disassemble: stash id=%s already read on %s id=%s (message %s/%s)",
-					tostring(stash_id), sec, tostring(id), tostring(i), tostring(#msgs)
+					tostr(stash_id), sec, tostr(id), tostr(i), tostr(#msgs)
 				))
 			elseif level.map_has_object_spot(stash_id, "treasure") ~= 0
 				or level.map_has_object_spot(stash_id, "treasure_searched") ~= 0 then
 				pda_log(string.format(
 					"pda disassemble: stash id=%s already on map for %s id=%s (message %s/%s)",
-					tostring(stash_id), sec, tostring(id), tostring(i), tostring(#msgs)
+					tostr(stash_id), sec, tostr(id), tostr(i), tostr(#msgs)
 				))
 			else
 				if treasure_manager and treasure_manager.set_random_stash then
@@ -1303,7 +1305,7 @@ local function try_grant_pda_stash_on_disassemble(obj)
 
 				pda_log(string.format(
 					"pda disassemble: granted stash id=%s from %s state=%s (message %s/%s)",
-					tostring(stash_id), sec, tostring(info.state), tostring(i), tostring(#msgs)
+					tostr(stash_id), sec, tostr(info.state), tostr(i), tostr(#msgs)
 				))
 				granted = true
 			end
@@ -1312,7 +1314,7 @@ local function try_grant_pda_stash_on_disassemble(obj)
 	if not granted then
 		pda_log(string.format(
 			"pda disassemble: no new stash coords on %s id=%s state=%s (%s message(s))",
-			sec, tostring(id), tostring(info.state), tostring(#msgs)
+			sec, tostr(id), tostr(info.state), tostr(#msgs)
 		))
 	end
 	return granted, encrypted

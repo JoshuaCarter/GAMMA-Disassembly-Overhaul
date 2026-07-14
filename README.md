@@ -18,7 +18,7 @@ For **S.T.A.L.K.E.R. G.A.M.M.A.** — Various optional improvements, fixes, and 
 - Optional: Use lowest condition tool that wont break when disassembling.
 
 ### Attachment Disassembly
-- Optional: Disassemble weapon attachments for scrap metal, plastic, lenses, etc.
+- Optional: Disassemble weapon attachments (scopes, silencers, GLs, tac kits) into craft parts and weapon upgrade kits.
 
 ## Installation
 
