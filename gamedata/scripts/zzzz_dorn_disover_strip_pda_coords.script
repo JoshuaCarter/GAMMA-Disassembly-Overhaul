@@ -1,0 +1,114 @@
+--[[
+	Dorn's Disassembly Overhaul - strip_pda_coords.
+
+	PDA lock inventory icon. Shows a red lock overlay on encrypted NPC PDAs
+	when PDA stash extraction on disassembly is enabled in MCM. Reads live
+	se_load_var data each render so unlock via technician or PDA Hacking
+	removes the icon automatically. Stash grant on disassembly lives in
+	strip_weap_attach.script.
+]]
+
+local MOD_ID = "dorn_disassemble_overhaul"
+local DORN_COMMON_VERSION = "dorn_common_c62f913d" -- managed by sync-dorn-common.sh, do not hand-edit
+
+local DORN
+
+local CONFIG = {
+	pda_stash_on_disassemble = true,
+	debug_log = false,
+}
+
+local icon_xml
+
+local LOCK_TEXTURE = "ui_dorn_disover_strip_pda_lock"
+local LOCK_DISPLAY_W = 6
+local LOCK_DISPLAY_H = 9
+
+local function log(msg)
+	if not (DORN and DORN.dbg) then
+		return
+	end
+	if CONFIG.debug_log then
+		DORN.dbg.log(MOD_ID, tostring(msg))
+	end
+end
+
+local function show_pda_lock_icon(self, obj, sec)
+	if self.pda_lock_icon then
+		self.pda_lock_icon:Show(false)
+	end
+	if not CONFIG.pda_stash_on_disassemble then
+		return
+	end
+	if not icon_xml then
+		log("strip_pda_coords: ui xml unavailable")
+		return
+	end
+	if not (obj and sec and item_device and item_device.device_npc_pda and item_device.device_npc_pda[sec]) then
+		return
+	end
+	local id = obj:id()
+	local info = se_load_var(id, obj:name(), "info")
+	if not info then
+		info = se_load_var(id, nil, "info")
+	end
+	if not (info and info.state == "encrypted") then
+		return
+	end
+	if not self.cell then
+		log(string.format("strip_pda_coords: %s id=%s encrypted but cell missing", sec, tostring(id)))
+		return
+	end
+
+	self.pda_lock_icon = self.pda_lock_icon or icon_xml:InitStatic("pda_lock_icon", self.cell)
+	self.pda_lock_icon:InitTexture(LOCK_TEXTURE)
+	self.pda_lock_icon:SetStretchTexture(true)
+	self.pda_lock_icon:SetTextureColor(GetARGB(255, 220, 50, 50))
+	self.pda_lock_icon:SetWndSize(vector2():set(LOCK_DISPLAY_W, LOCK_DISPLAY_H))
+	local cell_w = self.cell:GetWidth()
+	local cell_h = self.cell:GetHeight()
+	self.pda_lock_icon:SetWndPos(vector2():set(cell_w - LOCK_DISPLAY_W, cell_h - LOCK_DISPLAY_H))
+	self.pda_lock_icon:Show(true)
+end
+
+local function on_option_change()
+	CONFIG.pda_stash_on_disassemble = DORN.mcm.bool(MOD_ID, "strip_weap_attach/pda_stash_on_disassemble", true)
+	CONFIG.debug_log = DORN.mcm.bool(MOD_ID, "development/strip_pda_coords_debug_log", false)
+	log(string.format(
+		"strip_pda_coords: pda_stash_on_disassemble=%s debug_log=%s",
+		tostring(CONFIG.pda_stash_on_disassemble), tostring(CONFIG.debug_log)
+	))
+end
+
+local orig_add_counter = utils_ui and utils_ui.UICellItem and utils_ui.UICellItem.Add_Counter
+if orig_add_counter then
+	function utils_ui.UICellItem:Add_Counter(xml, obj, sec)
+		orig_add_counter(self, xml, obj, sec)
+		show_pda_lock_icon(self, obj, sec)
+	end
+end
+
+local orig_reset = utils_ui and utils_ui.UICellItem and utils_ui.UICellItem.Reset
+if orig_reset then
+	function utils_ui.UICellItem:Reset()
+		orig_reset(self)
+		if self.pda_lock_icon then
+			self.pda_lock_icon:Show(false)
+		end
+	end
+end
+
+function on_game_start()
+	DORN = _G[DORN_COMMON_VERSION].load(MOD_ID)
+	RegisterScriptCallback("on_option_change", on_option_change)
+	on_option_change()
+
+	if not icon_xml and CScriptXmlInit then
+		icon_xml = CScriptXmlInit()
+		icon_xml:ParseFile("ui_dorn_disover_strip_pda_icon.xml")
+		log("strip_pda_coords: loaded ui_dorn_disover_strip_pda_icon.xml")
+	elseif not CScriptXmlInit then
+		printf("[dorn_disover_strip_pda_coords] CScriptXmlInit unavailable")
+	end
+	log("strip_pda_coords: loaded")
+end

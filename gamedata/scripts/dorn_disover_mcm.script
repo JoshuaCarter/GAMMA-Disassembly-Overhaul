@@ -1,0 +1,149 @@
+-- dorn_mcm_banner:begin (managed by sync-dorn-common.sh)
+local DORN_COMMON_VERSION = "dorn_common_c62f913d"
+local function dorn_mcm()
+	local hash = DORN_COMMON_VERSION:match("dorn_common_(.+)$")
+	return _G["dorn_mcm_" .. hash]
+end
+-- dorn_mcm_banner:end
+
+function on_mcm_load()
+	local MCM = dorn_mcm()
+	return {
+		id = "dorn_disassemble_overhaul",
+		text = "ui_mcm_menu_dorn_disassemble_overhaul",
+		gr = {
+			{
+				id = "strip_weap_attach",
+				sh = true,
+				text = "ui_mcm_dorn_disassemble_overhaul_fieldstrip_section",
+				gr = MCM.with_header({
+					{
+						id = "strip_weap_attach_description",
+						type = "desc",
+						text = "ui_mcm_dorn_disassemble_overhaul_fieldstrip_description",
+					},
+					{
+						id = "key",
+						type = "key_bind",
+						val = 2,
+						def = -1,
+						hint = "dorn_disassemble_overhaul_key",
+					},
+					{
+						id = "intercept_disassemble",
+						type = "check",
+						val = 1,
+						def = true,
+						hint = "dorn_disassemble_overhaul_intercept_disassemble",
+					},
+					{
+						id = "keep_parts_with_weapon",
+						type = "check",
+						val = 1,
+						def = true,
+						hint = "dorn_disassemble_overhaul_keep_parts_with_weapon",
+					},
+					{
+						id = "pda_stash_on_disassemble",
+						type = "check",
+						val = 1,
+						def = true,
+						hint = "dorn_disassemble_overhaul_pda_stash_on_disassemble",
+					},
+					{
+						id = "companion_loot_description",
+						type = "desc",
+						text = "ui_mcm_dorn_disassemble_overhaul_companion_loot_description",
+					},
+					{
+						id = "block_companion_special_items",
+						type = "check",
+						val = 1,
+						def = true,
+						hint = "dorn_disassemble_overhaul_block_companion_special_items",
+					},
+				}),
+			},
+			{
+				id = "tool_select",
+				sh = true,
+				text = "ui_mcm_dorn_disassemble_overhaul_tool_use_section",
+				gr = MCM.with_header({
+					{
+						id = "tool_select_description",
+						type = "desc",
+						text = "ui_mcm_dorn_disassemble_overhaul_tool_use_description",
+					},
+					{
+						id = "enabled",
+						type = "check",
+						val = 1,
+						def = true,
+						hint = "dorn_disassemble_overhaul_tool_use_enabled",
+					},
+				}),
+			},
+			{
+				id = "dis_weap_attach",
+				sh = true,
+				text = "ui_mcm_dorn_disassemble_overhaul_attachments_section",
+				gr = MCM.with_header({
+					{
+						id = "dis_weap_attach_description",
+						type = "desc",
+						text = "ui_mcm_dorn_disassemble_overhaul_attachments_description",
+					},
+					{
+						id = "enabled",
+						type = "check",
+						val = 1,
+						def = false,
+						hint = "dorn_disassemble_overhaul_attachments_enabled",
+					},
+				}),
+			},
+			{
+				id = "development",
+				sh = true,
+				text = "ui_mcm_dorn_disassemble_overhaul_development_section",
+				gr = MCM.with_header({
+					{
+						id = "strip_weap_attach_debug_log",
+						type = "check",
+						val = 1,
+						def = false,
+						hint = "dorn_disassemble_overhaul_strip_weap_attach_debug_log",
+					},
+					{
+						id = "fix_comp_item_loss_debug_log",
+						type = "check",
+						val = 1,
+						def = false,
+						hint = "dorn_disassemble_overhaul_fix_comp_item_loss_debug_log",
+					},
+					{
+						id = "strip_pda_coords_debug_log",
+						type = "check",
+						val = 1,
+						def = false,
+						hint = "dorn_disassemble_overhaul_strip_pda_coords_debug_log",
+					},
+					{
+						id = "tool_select_debug_log",
+						type = "check",
+						val = 1,
+						def = false,
+						hint = "dorn_disassemble_overhaul_tool_select_debug_log",
+					},
+					{
+						id = "dis_weap_attach_debug_log",
+						type = "check",
+						val = 1,
+						def = false,
+						hint = "dorn_disassemble_overhaul_dis_weap_attach_debug_log",
+					},
+				}),
+			},
+		},
+	}
+end

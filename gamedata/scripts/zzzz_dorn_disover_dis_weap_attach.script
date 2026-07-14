@@ -1,0 +1,38 @@
+--[[
+	Dorn's Disassembly Overhaul - dis_weap_attach.
+
+	Disassemble detached weapon attachments (scopes, silencers, etc.) into
+	component parts. Placeholder — implementation pending.
+]]
+
+local MOD_ID = "dorn_disassemble_overhaul"
+local DORN_COMMON_VERSION = "dorn_common_c62f913d" -- managed by sync-dorn-common.sh, do not hand-edit
+
+local DORN
+
+local CONFIG = {
+	enabled = false,
+	debug_log = false,
+}
+
+local function log(msg)
+	if not (DORN and DORN.dbg) then
+		return
+	end
+	if CONFIG.debug_log then
+		DORN.dbg.log(MOD_ID, tostring(msg))
+	end
+end
+
+local function on_option_change()
+	CONFIG.enabled = DORN.mcm.bool(MOD_ID, "dis_weap_attach/enabled", false)
+	CONFIG.debug_log = DORN.mcm.bool(MOD_ID, "development/dis_weap_attach_debug_log", false)
+	log(string.format("dis_weap_attach: enabled=%s", tostring(CONFIG.enabled)))
+end
+
+function on_game_start()
+	DORN = _G[DORN_COMMON_VERSION].load(MOD_ID)
+	RegisterScriptCallback("on_option_change", on_option_change)
+	on_option_change()
+	log("dis_weap_attach: loaded (not implemented)")
+end
