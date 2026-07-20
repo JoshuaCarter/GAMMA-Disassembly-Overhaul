@@ -4,8 +4,15 @@ For **S.T.A.L.K.E.R. G.A.M.M.A.** — Various optional improvements, fixes, and 
 
 ## Features
 
+### Drop / Disassemble keybinds (Main)
+- Optional keybinds to drop or disassemble the hovered inventory item (1 stack or all stacks in that cell).
+- Each bind supports modifier (none/shift/ctrl/alt) and mode (simple press / double-tap / hold).
+- **Hold** sweeps the action across hovered cells while the key is held (including the stack popup), skipping the same cell twice in a row.
+- Works in inventory, loot, and the stack submenu.
+- Disable **Drop_Disassemble_on_press** if you use these binds (duplicate behavior). Binding Shift as the key can also trigger Fast Transfer in loot.
+
 ### Strip all for weapons
-- Optional: Keybind to strip all attachments and parts off a weapon in a single key press.
+- Optional keybinds (1 stack / all stacks) with the same modifier and press/hold modes; hold paints across weapons.
 - Optional: When disassembling a weapon with attachments or parts, instead strip all. Once stripped, can disassemble normally.
 - Optional: Move stripped attachments and parts back to the weapon's inventory.
 - Optional: Prevent moving equipped items into companion inventories (prevents some items from vanishing).

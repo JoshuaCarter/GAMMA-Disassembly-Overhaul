@@ -28,7 +28,6 @@ local DORN_COMMON_VERSION = "dorn_common_c62f913d" -- managed by sync-dorn-commo
 local DORN
 
 local CONFIG = {
-	key = nil,
 	intercept_disassemble = true,
 	keep_parts_with_weapon = true,
 	pda_stash_on_disassemble = true,
@@ -36,9 +35,11 @@ local CONFIG = {
 	pda_debug_log = false,
 }
 
+-- Queued strip targets when all-stacks (or paint) asks for more than one burst.
+local strip_queue = {}
+
 -- Forward-declared so on_option_change (defined before the patch blocks below)
 -- closes over these same upvalues rather than unrelated globals.
-local patched_on_keyboard = false
 local patched_on_update = false
 local patched_cc_update = false
 local patched_func_disassembly = false
@@ -84,6 +85,10 @@ local reclaim_idle_passes = 0
 local reclaim_ammo_done = false
 local reclaim_any_item_moved = false
 
+-- Forward decl: strip queue kick calls start_burst defined later.
+local start_burst
+local kick_strip_queue
+
 -- Companion loot: pull weapon to actor, strip there, push everything back.
 local companion_strip_active = false
 local companion_pull_pending = false
@@ -115,18 +120,17 @@ end
 -- to actually show up once debug logging is on.
 local function on_option_change()
 	local tostr = tostring
-	CONFIG.key = DORN.mcm.key(MOD_ID, "strip_weap_attach/key")
 	CONFIG.intercept_disassemble = DORN.mcm.bool(MOD_ID, "strip_weap_attach/intercept_disassemble", true)
 	CONFIG.keep_parts_with_weapon = DORN.mcm.bool(MOD_ID, "strip_weap_attach/keep_parts_with_weapon", true)
 	CONFIG.pda_stash_on_disassemble = DORN.mcm.bool(MOD_ID, "strip_weap_attach/pda_stash_on_disassemble", true)
 	CONFIG.debug_log = DORN.mcm.bool(MOD_ID, "development/strip_weap_attach_debug_log", false)
 	CONFIG.pda_debug_log = DORN.mcm.bool(MOD_ID, "development/strip_pda_coords_debug_log", false)
 	log(string.format(
-		"on_option_change: key=%s intercept_disassemble=%s keep_parts_with_weapon=%s pda_stash_on_disassemble=%s debug_log=%s onkeyboard_patched=%s onupdate_patched=%s cc_update_patched=%s func_disassembly_patched=%s sort_guard_patched=%s",
-		tostr(CONFIG.key), tostr(CONFIG.intercept_disassemble), tostr(CONFIG.keep_parts_with_weapon),
+		"on_option_change: intercept_disassemble=%s keep_parts_with_weapon=%s pda_stash_on_disassemble=%s debug_log=%s onupdate_patched=%s cc_update_patched=%s func_disassembly_patched=%s sort_guard_patched=%s",
+		tostr(CONFIG.intercept_disassemble), tostr(CONFIG.keep_parts_with_weapon),
 		tostr(CONFIG.pda_stash_on_disassemble),
 		tostr(CONFIG.debug_log),
-		tostr(patched_on_keyboard), tostr(patched_on_update), tostr(patched_cc_update), tostr(patched_func_disassembly),
+		tostr(patched_on_update), tostr(patched_cc_update), tostr(patched_func_disassembly),
 		tostr(patched_sort_by_kind_guard)
 	))
 end
@@ -359,6 +363,7 @@ local function clear_reclaim_state()
 	burst_actor_inv_before = nil
 	burst_actor_ammo_sections_before = nil
 	clear_companion_strip_state()
+	kick_strip_queue()
 end
 
 local function build_reclaim_pending_ids()
@@ -1120,6 +1125,84 @@ local function burst_tick()
 	end
 end
 
+kick_strip_queue = function()
+	if burst_active or reclaim_active or companion_strip_active then
+		return
+	end
+	while #strip_queue > 0 do
+		local next = table.remove(strip_queue, 1)
+		local obj = next and next.id and level.object_by_id(next.id)
+		if obj and IsWeapon(obj) then
+			log(string.format("strip_queue: starting %s id=%s", obj:section(), tostring(next.id)))
+			start_burst(obj, next.bag, next.idx)
+			return
+		end
+	end
+end
+
+local function enqueue_strip(obj, bag, idx)
+	if not (obj and IsWeapon(obj)) then
+		return
+	end
+	local id = obj:id()
+	if burst_active and burst_obj_id == id then
+		return
+	end
+	for i = 1, #strip_queue do
+		if strip_queue[i].id == id then
+			return
+		end
+	end
+	strip_queue[#strip_queue + 1] = { id = id, bag = bag, idx = idx }
+end
+
+-- Called from drop_disa inventory keybinds (1-stack or all-stacks on hovered cell).
+local function strip_hover(all_stacks, obj, bag, idx, gui)
+	if not obj then
+		return
+	end
+
+	local targets = {}
+	if all_stacks and gui and gui.Cond_Childs and bag then
+		local ok, has = pcall(function()
+			return gui:Cond_Childs(obj, bag)
+		end)
+		if ok and has then
+			local cc = gui.CC and gui.CC[bag]
+			local ci = cc and cc:GetCell_ID(obj:id())
+			if ci and ci.childs then
+				for id, _ in pairs(ci.childs) do
+					local child = level.object_by_id(id)
+					if child and IsWeapon(child) then
+						targets[#targets + 1] = { obj = child, bag = bag, idx = idx }
+					end
+				end
+			end
+		end
+	end
+	if IsWeapon(obj) then
+		targets[#targets + 1] = { obj = obj, bag = bag, idx = idx }
+	end
+
+	if #targets == 0 then
+		log(string.format("strip_hover: no weapons on %s all=%s", obj:section(), tostring(all_stacks)))
+		return
+	end
+
+	for i = 1, #targets do
+		local t = targets[i]
+		if i == 1 and not (burst_active or reclaim_active or companion_strip_active) then
+			start_burst(t.obj, t.bag, t.idx)
+		else
+			enqueue_strip(t.obj, t.bag, t.idx)
+		end
+	end
+end
+
+_G.dorn_disover_strip = {
+	strip_hover = strip_hover,
+}
+
 -- Arms a new burst on obj (whether from the keybind or the disassemble
 -- intercept below). Does nothing (just logs) if a burst is already running -
 -- lets the current one finish rather than restarting/overlapping it.
@@ -1145,7 +1228,7 @@ local function start_burst_normal(obj, bag, idx)
 	burst_frames_left = 0
 end
 
-local function start_burst(obj, bag, idx)
+start_burst = function(obj, bag, idx)
 	if burst_active or reclaim_active or companion_strip_active then
 		log(string.format(
 			"start_burst: burst/reclaim/companion already running (burst_id=%s reclaim=%s companion=%s), ignoring",
@@ -1160,21 +1243,6 @@ local function start_burst(obj, bag, idx)
 		return
 	end
 	start_burst_normal(obj, bag, idx)
-end
-
-local function handle_key(dik)
-	log(string.format("key seen: dik=%s configured=%s", tostring(dik), tostring(CONFIG.key)))
-	if not (CONFIG.key and dik == CONFIG.key) then
-		return
-	end
-
-	local obj, _, bag, idx = get_hovered_weapon()
-	if not obj then
-		log("no weapon hovered")
-		return
-	end
-
-	start_burst(obj, bag, idx)
 end
 
 -- Same checks try_field_strip_step performs, without acting on anything -
@@ -1320,31 +1388,8 @@ local function try_grant_pda_stash_on_disassemble(obj)
 	return granted, encrypted
 end
 
--- Patched at parse time so it chains correctly with any other mod wrapping
--- the same method, no matter what order on_game_start callbacks run in.
--- Logs every single invocation (dik/action/mode) so a filtered log file
--- shows definitively whether this wrapper is even being called at all.
-local original_on_keyboard = ui_inventory and ui_inventory.UIInventory and ui_inventory.UIInventory.OnKeyboard
-
-if original_on_keyboard then
-	function ui_inventory.UIInventory:OnKeyboard(dik, keyboard_action)
-		local res = original_on_keyboard(self, dik, keyboard_action)
-
-		local mode = self and self.mode
-		log(string.format("OnKeyboard: dik=%s action=%s mode=%s", tostring(dik), tostring(keyboard_action), tostring(mode)))
-
-		if keyboard_action == ui_events.WINDOW_KEY_PRESSED then
-			if mode == "inventory" or mode == "loot" then
-				handle_key(dik)
-			else
-				log(string.format("OnKeyboard: ignoring press, mode=%s not inventory/loot", tostring(mode)))
-			end
-		end
-
-		return res
-	end
-	patched_on_keyboard = true
-end
+-- Inventory strip keybinds live in zzzz_dorn_disover_drop_disa.script
+-- (shared press/dtap/hold + hold-paint with drop/disassemble).
 
 -- Drives the burst state machine, one step per BURST_STEP_FRAMES frames.
 -- Same parse-time-patch reasoning as OnKeyboard above.
@@ -1516,8 +1561,8 @@ function on_game_start()
 	reapply_cc_update_patch()
 
 	log(string.format(
-		"on_game_start: loaded, OnKeyboard patched=%s, Update patched=%s, cc_update patched=%s, func_disassembly patched=%s, disassembly_item patched=%s, sort_by_kind guard patched=%s",
-		tostring(patched_on_keyboard), tostring(patched_on_update), tostring(patched_cc_update), tostring(patched_func_disassembly),
+		"on_game_start: loaded, Update patched=%s, cc_update patched=%s, func_disassembly patched=%s, disassembly_item patched=%s, sort_by_kind guard patched=%s",
+		tostring(patched_on_update), tostring(patched_cc_update), tostring(patched_func_disassembly),
 		tostring(patched_disassembly_item), tostring(patched_sort_by_kind_guard)
 	))
 end

@@ -32,7 +32,16 @@ local function log(msg)
 end
 
 local function on_option_change()
-	CONFIG.enabled = DORN.mcm.bool(MOD_ID, "tool_select/enabled", true)
+	-- Prefer Main-tab path; fall back to legacy tool_select/enabled.
+	local raw = nil
+	if DORN.mcm.get then
+		raw = DORN.mcm.get(MOD_ID, "main/tool_select_enabled", nil)
+	end
+	if raw == nil then
+		CONFIG.enabled = DORN.mcm.bool(MOD_ID, "tool_select/enabled", true)
+	else
+		CONFIG.enabled = (raw == true or raw == 1)
+	end
 	CONFIG.debug_log = DORN.mcm.bool(MOD_ID, "development/tool_select_debug_log", false)
 	log(string.format("tool_select: enabled=%s", tostring(CONFIG.enabled)))
 end

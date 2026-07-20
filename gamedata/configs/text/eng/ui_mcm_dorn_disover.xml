@@ -3,14 +3,50 @@
 	<string id="ui_mcm_menu_dorn_disassemble_overhaul">
 		<text>Dorn's Disassembly Overhaul</text>
 	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_main_section">
+		<text>Main</text>
+	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_main_drop_description">
+		<text>Drop hovered inventory items. Hold mode sweeps across cells (and the stack popup). Disable Drop_Disassemble_on_press if you use these binds. Shift as the key can also trigger Fast Transfer in loot.</text>
+	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_key_drop">
+		<text>Drop (1 stack)</text>
+	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_key_drop_all">
+		<text>Drop (all stacks)</text>
+	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_drop_safe_equipped">
+		<text>No dropping equipped items</text>
+	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_drop_safe_equipped_desc">
+		<text>Skip items in equipment slots.</text>
+	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_main_disa_description">
+		<text>Disassemble hovered items. Hold mode sweeps across cells (and the stack popup). Same Shift caveat as Drop.</text>
+	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_key_disa">
+		<text>Disassemble (1 stack)</text>
+	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_key_disa_all">
+		<text>Disassemble (all stacks)</text>
+	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_disa_safe_equipped">
+		<text>No disassembling equipped items</text>
+	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_disa_safe_equipped_desc">
+		<text>Skip items in equipment slots.</text>
+	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_fieldstrip_section">
-		<text>Strip All Attachments and Parts</text>
+		<text>Weapons: Strip All Attachments and Parts</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_fieldstrip_description">
-		<text>Hover a weapon and press this key to remove all attachments and parts in a single press.</text>
+		<text>Hover a weapon and use these binds to remove all attachments and parts. Hold mode strips each newly hovered weapon. Works in the stack popup.</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_key">
-		<text>Strip all keybind</text>
+		<text>Strip all (1 stack)</text>
+	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_key_all">
+		<text>Strip all (all stacks)</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_intercept_disassemble">
 		<text>Strip all on disassemble</text>
@@ -42,9 +78,6 @@
 	<string id="ui_mcm_dorn_disassemble_overhaul_block_companion_special_items_desc">
 		<text>Prevent moving any equipped items to a companion's inventory as some items can vanish when doing so (pda, nvg, etc).</text>
 	</string>
-	<string id="ui_mcm_dorn_disassemble_overhaul_tool_use_section">
-		<text>Optimal Tool Use</text>
-	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_tool_use_description">
 		<text>Use lowest condition tool that wont break when disassembling.</text>
 	</string>
@@ -52,7 +85,7 @@
 		<text>Select optimal tool for disassembly</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_attachments_section">
-		<text>Attachment Disassembly</text>
+		<text>Weapons: Attachment Disassembly</text>
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_attachments_description">
 		<text>Disassemble weapon attachments for scrap metal, plastic, lenses, etc.</text>
@@ -77,5 +110,8 @@
 	</string>
 	<string id="ui_mcm_dorn_disassemble_overhaul_dis_weap_attach_debug_log">
 		<text>Attachment dis debug log</text>
+	</string>
+	<string id="ui_mcm_dorn_disassemble_overhaul_drop_disa_debug_log">
+		<text>Drop/disassemble key debug log</text>
 	</string>
 </string_table>

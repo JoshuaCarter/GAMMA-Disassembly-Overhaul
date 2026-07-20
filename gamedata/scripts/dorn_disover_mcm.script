@@ -6,12 +6,110 @@ local function dorn_mcm()
 end
 -- dorn_mcm_banner:end
 
+local function kb_bind(id, hint)
+	return {
+		id = id,
+		type = "key_bind",
+		val = 2,
+		def = -1,
+		hint = hint,
+	}
+end
+
+local function kb_modifier(id)
+	local kb_mod = (ui_mcm and ui_mcm.kb_mod_radio) or "radio_h"
+	return {
+		id = id,
+		type = kb_mod,
+		val = 2,
+		def = 0,
+		hint = "mcm_kb_modifier",
+		content = {
+			{ 0, "mcm_kb_mod_none" },
+			{ 1, "mcm_kb_mod_shift" },
+			{ 2, "mcm_kb_mod_ctrl" },
+			{ 3, "mcm_kb_mod_alt" },
+		},
+	}
+end
+
+local function kb_mode(id)
+	local kb_mod = (ui_mcm and ui_mcm.kb_mod_radio) or "radio_h"
+	return {
+		id = id,
+		type = kb_mod,
+		val = 2,
+		def = 0,
+		hint = "mcm_kb_mode",
+		content = {
+			{ 0, "mcm_kb_mode_press" },
+			{ 1, "mcm_kb_mode_dtap" },
+			{ 2, "mcm_kb_mode_hold" },
+		},
+	}
+end
+
 function on_mcm_load()
 	local MCM = dorn_mcm()
 	return {
 		id = "dorn_disassemble_overhaul",
 		text = "ui_mcm_menu_dorn_disassemble_overhaul",
 		gr = {
+			{
+				id = "main",
+				sh = true,
+				text = "ui_mcm_dorn_disassemble_overhaul_main_section",
+				gr = MCM.with_header({
+					{
+						id = "main_drop_description",
+						type = "desc",
+						text = "ui_mcm_dorn_disassemble_overhaul_main_drop_description",
+					},
+					kb_bind("key_drop", "dorn_disassemble_overhaul_key_drop"),
+					kb_modifier("key_drop_modifier"),
+					kb_mode("key_drop_mode"),
+					kb_bind("key_drop_all", "dorn_disassemble_overhaul_key_drop_all"),
+					kb_modifier("key_drop_all_modifier"),
+					kb_mode("key_drop_all_mode"),
+					{
+						id = "drop_safe_equipped",
+						type = "check",
+						val = 1,
+						def = true,
+						hint = "dorn_disassemble_overhaul_drop_safe_equipped",
+					},
+					{
+						id = "main_disa_description",
+						type = "desc",
+						text = "ui_mcm_dorn_disassemble_overhaul_main_disa_description",
+					},
+					kb_bind("key_disa", "dorn_disassemble_overhaul_key_disa"),
+					kb_modifier("key_disa_modifier"),
+					kb_mode("key_disa_mode"),
+					kb_bind("key_disa_all", "dorn_disassemble_overhaul_key_disa_all"),
+					kb_modifier("key_disa_all_modifier"),
+					kb_mode("key_disa_all_mode"),
+					{
+						id = "disa_safe_equipped",
+						type = "check",
+						val = 1,
+						def = true,
+						hint = "dorn_disassemble_overhaul_disa_safe_equipped",
+					},
+					{
+						id = "main_tool_description",
+						type = "desc",
+						text = "ui_mcm_dorn_disassemble_overhaul_tool_use_description",
+					},
+					{
+						id = "tool_select_enabled",
+						type = "check",
+						val = 1,
+						def = true,
+						hint = "dorn_disassemble_overhaul_tool_use_enabled",
+					},
+				}),
+			},
 			{
 				id = "strip_weap_attach",
 				sh = true,
@@ -22,13 +120,12 @@ function on_mcm_load()
 						type = "desc",
 						text = "ui_mcm_dorn_disassemble_overhaul_fieldstrip_description",
 					},
-					{
-						id = "key",
-						type = "key_bind",
-						val = 2,
-						def = -1,
-						hint = "dorn_disassemble_overhaul_key",
-					},
+					kb_bind("key", "dorn_disassemble_overhaul_key"),
+					kb_modifier("key_modifier"),
+					kb_mode("key_mode"),
+					kb_bind("key_all", "dorn_disassemble_overhaul_key_all"),
+					kb_modifier("key_all_modifier"),
+					kb_mode("key_all_mode"),
 					{
 						id = "intercept_disassemble",
 						type = "check",
@@ -63,25 +160,6 @@ function on_mcm_load()
 						val = 1,
 						def = true,
 						hint = "dorn_disassemble_overhaul_block_companion_special_items",
-					},
-				}),
-			},
-			{
-				id = "tool_select",
-				sh = true,
-				text = "ui_mcm_dorn_disassemble_overhaul_tool_use_section",
-				gr = MCM.with_header({
-					{
-						id = "tool_select_description",
-						type = "desc",
-						text = "ui_mcm_dorn_disassemble_overhaul_tool_use_description",
-					},
-					{
-						id = "enabled",
-						type = "check",
-						val = 1,
-						def = true,
-						hint = "dorn_disassemble_overhaul_tool_use_enabled",
 					},
 				}),
 			},
@@ -143,6 +221,13 @@ function on_mcm_load()
 						val = 1,
 						def = false,
 						hint = "dorn_disassemble_overhaul_dis_weap_attach_debug_log",
+					},
+					{
+						id = "drop_disa_debug_log",
+						type = "check",
+						val = 1,
+						def = false,
+						hint = "dorn_disassemble_overhaul_drop_disa_debug_log",
 					},
 				}),
 			},
